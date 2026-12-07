@@ -1,0 +1,1070 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario dell'Avvento - Sofia & Alessandro</title>
+    <!-- Caricamento Tailwind CSS per lo stile e il layout responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Caricamento Font Google: Playfair Display, Inter e Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Impostazioni generali del documento */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-mono-ticket {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Effetto ritaglio laterale per i biglietti del giorno 24 */
+        .ticket-cutout {
+            position: relative;
+        }
+        .ticket-cutout::before, .ticket-cutout::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #1a1214;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-cutout::before {
+            left: -26px;
+        }
+        .ticket-cutout::after {
+            right: -26px;
+        }
+
+        /* Effetto 3D per l'apertura della porta */
+        .door-frame {
+            perspective: 1200px;
+        }
+
+        .door-leaf {
+            transform-origin: left center;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .door-open .door-leaf {
+            transform: rotateY(-108deg);
+        }
+
+        /* Bagliore dorato interno alla porta */
+        .door-glow {
+            background: radial-gradient(circle at center, #fff7d6 0%, #f59e0b 65%, #b45309 100%);
+            box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Animazione neve leggera */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10vh) translateX(0);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(105vh) translateX(20px);
+                opacity: 0.2;
+            }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            animation: snowfall linear infinite;
+        }
+
+        /* Transizione fluida tra schermata porta e griglia */
+        .screen-transition {
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+
+        /* Stile custom per il box dorato del 24 */
+        .gold-card {
+            background: linear-gradient(135deg, #f3e2c7 0%, #c6a15b 45%, #8f6b29 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Effetto nastro regalo sul box 24 */
+        .gold-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 38%;
+            width: 14px;
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+        .gold-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 48%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+
+        /* Animazione toast notification */
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translate(-50%, 20px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -10px); }
+        }
+        .toast-active {
+            animation: slideUpFade 2.8s forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#0d2618] text-white min-h-screen relative">
+
+    <!-- Contenitore Neve -->
+    <div id="snow-container"></div>
+
+    <!-- =====================================================================
+         SCHERMATA 1: LA PORTA D'INGRESSO
+         ===================================================================== -->
+    <section id="door-screen" class="screen-transition fixed inset-0 z-30 flex flex-col items-center justify-center bg-gradient-to-b from-[#0b2416] via-[#10301e] to-[#081a10] p-4">
+        
+        <!-- Testi superiori -->
+        <div class="text-center mb-8 z-10 px-4 max-w-full">
+            <p class="text-[10px] sm:text-xs tracking-[0.25em] uppercase text-[#c8b273] font-semibold mb-2">
+                Dicembre è arrivato
+            </p>
+            <h1 class="font-serif-elegant text-2xl sm:text-4xl font-bold text-white leading-tight break-words">
+                <span id="sender-intro">Alessandro</span> ti<br>aspetta dentro
+            </h1>
+        </div>
+
+        <!-- Struttura della Porta -->
+        <div id="door-wrapper" onclick="openDoor()" class="door-frame relative w-52 h-80 sm:w-60 sm:h-96 cursor-pointer group z-10">
+            <!-- Cornice esterna bianca ad arco -->
+            <div class="w-full h-full bg-[#f4f1ea] rounded-t-full p-2.5 sm:p-3 shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:scale-[1.02]">
+                
+                <!-- Interno dorato illuminato (visibile quando la porta si apre) -->
+                <div class="door-glow w-full h-full rounded-t-full relative overflow-hidden">
+                    
+                    <!-- Anta della porta rossa che ruota -->
+                    <div class="door-leaf w-full h-full bg-gradient-to-b from-[#d92b2b] to-[#b01c1c] rounded-t-full relative flex flex-col items-center justify-between py-6 px-4 shadow-inner border border-[#961515]">
+                        
+                        <!-- Ghirlanda Natalizia SVG in alto -->
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 relative flex items-center justify-center mt-1">
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                                <circle cx="50" cy="50" r="34" fill="none" stroke="#1e5631" stroke-width="14" stroke-dasharray="6 3"/>
+                                <circle cx="50" cy="50" r="34" fill="none" stroke="#2d7a47" stroke-width="10" stroke-dasharray="4 5"/>
+                                <circle cx="50" cy="50" r="34" fill="none" stroke="#143d22" stroke-width="12" stroke-dasharray="2 8"/>
+                                <circle cx="28" cy="28" r="3" fill="#ef4444"/>
+                                <circle cx="72" cy="28" r="3" fill="#ef4444"/>
+                                <circle cx="20" cy="55" r="3" fill="#ef4444"/>
+                                <circle cx="80" cy="55" r="3" fill="#ef4444"/>
+                                <circle cx="35" cy="80" r="3" fill="#ef4444"/>
+                                <circle cx="65" cy="80" r="3" fill="#ef4444"/>
+                                <path d="M50 82 L38 94 L44 82 L36 76 L50 80 L64 76 L56 82 L62 94 Z" fill="#dc2626"/>
+                                <circle cx="50" cy="81" r="4" fill="#991b1b"/>
+                            </svg>
+                        </div>
+
+                        <!-- Targhetta bianca con il nome -->
+                        <div class="bg-[#fcfaf5] px-5 py-1.5 rounded shadow-md border border-stone-200 transform -translate-y-2">
+                            <span id="door-recipient-name" class="font-serif-elegant italic text-[#1e3a29] font-semibold text-base sm:text-lg">
+                                Sofia
+                            </span>
+                        </div>
+
+                        <!-- Pannello inferiore decorativo della porta -->
+                        <div class="w-4/5 h-16 border-2 border-[#9e1919]/50 rounded-sm"></div>
+
+                        <!-- Pomello dorato a destra -->
+                        <div class="absolute right-3 top-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-200 shadow-md border border-amber-700"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testo inferiore "Bussa per entrare" -->
+        <p onclick="openDoor()" class="mt-6 text-xs sm:text-sm text-stone-300/80 tracking-wide cursor-pointer hover:text-white transition-colors z-10 animate-pulse">
+            Bussa per entrare
+        </p>
+    </section>
+
+
+    <!-- =====================================================================
+         SCHERMATA 2: IL CALENDARIO CON LE 24 CASELLE
+         ===================================================================== -->
+    <main id="calendar-screen" class="hidden opacity-0 screen-transition min-h-screen bg-[#140e0e] text-white pb-16 pt-6 px-3 sm:px-6">
+        
+        <!-- Barra superiore discreta con pulsante Anteprima/Test -->
+        <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-2 mb-4 text-xs text-stone-400">
+            <button onclick="backToDoor()" class="hover:text-white transition flex items-center gap-1 py-1.5 px-3 rounded bg-white/5">
+                ← Torna alla porta
+            </button>
+            
+            <!-- Controlli visibili SOLO se apri il link con ?test=1 -->
+            <div id="test-mode-badge" class="hidden flex items-center gap-2">
+                <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full text-[11px] font-medium">
+                    🔓 Modalità Test & Modifica
+                </span>
+                <button onclick="exportConfigCode()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-full text-[11px] font-semibold shadow transition cursor-pointer">
+                    📋 Copia Codice Aggiornato
+                </button>
+            </div>
+        </div>
+
+        <!-- Intestazione del Calendario -->
+        <header class="text-center max-w-xl mx-auto mb-8 sm:mb-10 px-2">
+            <p class="text-[10px] sm:text-xs tracking-[0.3em] uppercase text-stone-400 mb-1">
+                PER
+            </p>
+            <h2 id="main-recipient-name" class="font-serif-elegant text-4xl sm:text-6xl font-bold text-white mb-3 tracking-tight">
+                Sofia
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed font-light">
+                Questo dicembre, ogni mattina hai una sorpresa. 24 giorni in cui ti ricordo quanto ti amo.
+            </p>
+            <p class="font-serif-elegant italic text-sm sm:text-base text-[#e5a93c] mt-2">
+                Con affetto, <span id="main-sender-name">Alessandro</span>
+            </p>
+        </header>
+
+        <!-- GRIGLIA ASIMMETRICA DELLE 24 CASELLE -->
+        <div id="calendar-grid" class="max-w-4xl mx-auto grid grid-cols-4 sm:grid-cols-6 gap-2.5 sm:gap-3.5 auto-rows-[85px] sm:auto-rows-[110px]">
+            <!-- Le caselle vengono generate dinamicamente via JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION (Messaggio "Questa porta si apre il X dicembre")
+         ===================================================================== -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1e1919]/95 text-white border border-white/15 px-5 py-2.5 rounded-lg shadow-2xl text-xs sm:text-sm font-medium whitespace-nowrap backdrop-blur-md">
+        Questa porta si apre il 1 dicembre.
+    </div>
+
+    <!-- =====================================================================
+         MODALE CONTENUTO SORPRESA DEL GIORNO
+         ===================================================================== -->
+    <div id="surprise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity overflow-y-auto">
+        <div class="bg-[#1c1616] border border-amber-500/30 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-[0_0_50px_rgba(229,169,60,0.15)] text-center transform transition-all scale-95 my-auto" id="modal-card">
+            
+            <!-- Bottone Chiudi -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-stone-300 hover:text-white transition">
+                ✕
+            </button>
+
+            <!-- Badge Giorno -->
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-3">
+                <span id="modal-day-label">1 Dicembre</span>
+            </div>
+
+            <!-- Titolo Sorpresa -->
+            <h3 id="modal-title" class="font-serif-elegant text-2xl sm:text-3xl font-bold text-white mb-4">
+                Buon inizio Dicembre!
+            </h3>
+
+            <!-- Immagine opzionale della sorpresa -->
+            <div id="modal-image-container" class="hidden mb-4 rounded-xl overflow-hidden border border-white/10 max-h-60 bg-black/40">
+                <img id="modal-image" src="" alt="Sorpresa" class="w-full h-full object-contain mx-auto" onerror="this.parentElement.classList.add('hidden')">
+            </div>
+
+            <!-- Biglietti Volo Parigi integrati per il Giorno 24 -->
+            <div id="modal-paris-tickets" class="hidden mb-5 text-left bg-gradient-to-br from-[#231418] via-[#1a1214] to-[#0f0b0c] p-4 rounded-2xl border border-amber-500/30 shadow-xl relative overflow-hidden">
+                <!-- Sfondo Torre Eiffel -->
+                <svg class="absolute -right-6 -bottom-4 w-44 h-44 text-amber-500/[0.06] pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 1L10.5 7H13.5L12 1ZM10.2 8.5L9 13.5H15L13.8 8.5H10.2ZM8.5 15L6 23H9.5L11 18.5H13L14.5 23H18L15.5 15H8.5Z"/>
+                </svg>
+
+                <div class="text-center mb-3 relative z-10">
+                    <h4 class="font-serif-elegant text-xl font-bold text-white tracking-tight">
+                        Destinazione: <span class="text-amber-400 italic">Parigi</span> 🗼❤️
+                    </h4>
+                    <p class="text-[11px] text-stone-300 mt-0.5">
+                        Sofia & Alessandro • 12 – 15 Febbraio 2027
+                    </p>
+                </div>
+
+                <!-- BIGLIETTO ANDATA (12 FEB 2027) -->
+                <div class="bg-[#fcfaf5] text-stone-900 rounded-xl shadow-lg overflow-hidden mb-3 relative z-10">
+                    <div class="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white px-3 py-1.5 flex justify-between items-center">
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs">✈️</span>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">EASYJET • VOLO DIRETTO</span>
+                        </div>
+                        <span class="font-mono-ticket text-[10px] font-bold bg-black/25 px-2 py-0.5 rounded">U2 3807</span>
+                    </div>
+                    <div class="p-3.5">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <p class="text-[9px] font-semibold uppercase text-stone-400">Partenza</p>
+                                <p class="text-xl font-extrabold tracking-tight text-stone-900 leading-none">MXP</p>
+                                <p class="text-[9px] font-medium text-stone-500 mt-0.5">Milano Malpensa</p>
+                            </div>
+                            <div class="flex-1 px-2 flex flex-col items-center">
+                                <span class="text-[8px] font-bold text-stone-400 uppercase mb-0.5">1H 35M • DIRETTO</span>
+                                <div class="w-full flex items-center gap-1 text-red-700">
+                                    <div class="h-[1.5px] flex-1 bg-stone-300"></div>
+                                    <span class="text-xs">✈</span>
+                                    <div class="h-[1.5px] flex-1 bg-stone-300"></div>
+                                </div>
+                                <span class="text-[8px] font-bold text-red-700 mt-0.5">VEN 12 FEB 2027</span>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9px] font-semibold uppercase text-stone-400">Arrivo</p>
+                                <p class="text-xl font-extrabold tracking-tight text-stone-900 leading-none">CDG</p>
+                                <p class="text-[9px] font-medium text-stone-500 mt-0.5">Parigi Ch. de Gaulle</p>
+                            </div>
+                        </div>
+                        <div class="ticket-cutout border-t border-dashed border-stone-300 my-2"></div>
+                        <div class="grid grid-cols-3 gap-1 pt-0.5">
+                            <div>
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">Orario Volo</p>
+                                <p class="font-mono-ticket text-[11px] font-bold text-stone-900">10:30 → 12:05</p>
+                            </div>
+                            <div>
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">Passeggeri</p>
+                                <p class="text-[10px] font-bold text-stone-900">2 Adulti (S & A)</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">Posti</p>
+                                <p class="font-mono-ticket text-[11px] font-bold text-red-700">14A • 14B</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIGLIETTO RITORNO (15 FEB 2027) -->
+                <div class="bg-[#fcfaf5] text-stone-900 rounded-xl shadow-lg overflow-hidden relative z-10">
+                    <div class="bg-gradient-to-r from-[#1e293b] to-[#0f172a] text-white px-3 py-1.5 flex justify-between items-center">
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs">✈️</span>
+                            <span class="text-[10px] font-bold tracking-wider uppercase">EASYJET • VOLO DIRETTO</span>
+                        </div>
+                        <span class="font-mono-ticket text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded">U2 3812</span>
+                    </div>
+                    <div class="p-3.5">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <p class="text-[9px] font-semibold uppercase text-stone-400">Partenza</p>
+                                <p class="text-xl font-extrabold tracking-tight text-stone-900 leading-none">CDG</p>
+                                <p class="text-[9px] font-medium text-stone-500 mt-0.5">Parigi Ch. de Gaulle</p>
+                            </div>
+                            <div class="flex-1 px-2 flex flex-col items-center">
+                                <span class="text-[8px] font-bold text-stone-400 uppercase mb-0.5">1H 35M • DIRETTO</span>
+                                <div class="w-full flex items-center gap-1 text-slate-800">
+                                    <div class="h-[1.5px] flex-1 bg-stone-300"></div>
+                                    <span class="text-xs">✈</span>
+                                    <div class="h-[1.5px] flex-1 bg-stone-300"></div>
+                                </div>
+                                <span class="text-[8px] font-bold text-slate-800 mt-0.5">LUN 15 FEB 2027</span>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9px] font-semibold uppercase text-stone-400">Arrivo</p>
+                                <p class="text-xl font-extrabold tracking-tight text-stone-900 leading-none">MXP</p>
+                                <p class="text-[9px] font-medium text-stone-500 mt-0.5">Milano Malpensa</p>
+                            </div>
+                        </div>
+                        <div class="ticket-cutout border-t border-dashed border-stone-300 my-2"></div>
+                        <div class="grid grid-cols-3 gap-1 pt-0.5">
+                            <div>
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">Orario Volo</p>
+                                <p class="font-mono-ticket text-[11px] font-bold text-stone-900">18:15 → 19:50</p>
+                            </div>
+                            <div>
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">Classe</p>
+                                <p class="text-[10px] font-bold text-stone-900">Love Trip ❤️✨</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[8px] uppercase text-stone-400 font-semibold">PNR / Codice</p>
+                                <p class="font-mono-ticket text-[11px] font-bold text-amber-700">PAR1402</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="font-serif-elegant italic text-xs text-amber-300 text-center mt-3 relative z-10">
+                    "Prepara le valigie amore mio, San Valentino lo passiamo sotto la Torre Eiffel!"
+                </p>
+            </div>
+
+            <!-- Video opzionale della sorpresa (YouTube o MP4) -->
+            <div id="modal-video-container" class="hidden mb-4 rounded-xl overflow-hidden border border-white/10 aspect-video bg-black">
+                <iframe id="modal-youtube" class="hidden w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <video id="modal-video-player" class="hidden w-full h-full object-cover" controls playsinline></video>
+            </div>
+
+            <!-- Player Spotify integrato opzionale -->
+            <div id="modal-spotify-container" class="hidden mb-4 rounded-xl overflow-hidden">
+                <iframe id="modal-spotify" class="w-full rounded-xl" src="" width="100%" height="152" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+
+            <!-- Testo / Dedica -->
+            <p id="modal-text" class="text-stone-300 text-sm sm:text-base leading-relaxed mb-6">
+                Qui apparirà il tuo messaggio personalizzato per questo giorno.
+            </p>
+
+            <!-- Pulsante azione / link opzionale -->
+            <div id="modal-link-container" class="hidden mb-4">
+                <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-block w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-stone-950 font-semibold text-sm hover:opacity-90 transition shadow-lg">
+                    Apri la tua sorpresa 🎁
+                </a>
+            </div>
+
+            <!-- Pulsante Modifica Giorno (visibile solo in ?test=1) -->
+            <div id="modal-edit-trigger" class="hidden mb-4 pt-3 border-t border-white/10">
+                <button onclick="toggleEditForm()" class="w-full py-2 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-semibold transition">
+                    ✏️ Modifica titolo, messaggio, foto o video di questo giorno
+                </button>
+            </div>
+
+            <!-- Form di modifica rapida (visibile solo in ?test=1 quando clicchi Modifica) -->
+            <div id="modal-edit-form" class="hidden text-left bg-black/40 p-4 rounded-xl border border-amber-500/30 mb-4 space-y-3 text-xs">
+                <div>
+                    <label class="block text-stone-400 mb-1">Titolo del giorno</label>
+                    <input type="text" id="edit-title" class="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-stone-400 mb-1">Messaggio / Dedica</label>
+                    <textarea id="edit-message" rows="3" class="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+                <div>
+                    <label class="block text-stone-400 mb-1">Link Foto (.jpg / .png)</label>
+                    <input type="url" id="edit-image" placeholder="https://i.postimg.cc/..." class="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-stone-400 mb-1">Link Video (YouTube o MP4)</label>
+                    <input type="url" id="edit-video" placeholder="https://youtu.be/..." class="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-stone-400 mb-1">Link Spotify o Extra</label>
+                    <input type="url" id="edit-link" placeholder="https://open.spotify.com/..." class="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <button onclick="saveDayEdit()" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                    💾 Salva Modifiche per questo giorno
+                </button>
+            </div>
+
+            <button onclick="closeModal()" class="text-xs text-stone-400 hover:text-white underline transition">
+                Chiudi finestra
+            </button>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         JAVASCRIPT: CONFIGURAZIONE E LOGICA
+         ===================================================================== -->
+    <script>
+        const CONFIG = {
+            nomeDestinatario: "Sofia",
+            nomeMittente: "Alessandro",
+            sbloccaTuttePerTest: false,
+
+            giorni: {
+                1: {
+                    titolo: "Il nostro dicembre insieme inizia da qui... 🤍!",
+                    messaggio: "Oggi inizia il nostro secondo dicembre insieme amore mio e volevo festeggiarlo con te con questo calendario di ricordi, sorprese e tanta felicità. Non volevo farti un regalo banale ma originale e che ti facesse rivivere i nostri momenti più belli e importanti insieme.\nOggi 1 dicembre voglio ricordare un giorno indimenticabile per noi, ti riporto esattamente a 1 mese fa\n1 novembre 2026!\nTi amo🤍",
+                    immagine: "https://i.postimg.cc/vTcR36wv/IMG-20261102-WA0026.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                2: {
+                    titolo: "Da dove tutto è iniziato ✨👀",
+                    messaggio: "Oggi 2 dicembre voglio farti rivivere un altro momento importante per noi, da dove tutto è iniziato, sai che il nostro incontro non è stato un incontro banale ma partito dalla parte del corpo dove il cuore e l'anima sono i protagonisti, dagli occhi, perché è da quelli che ho capito che tra noi c'era un amore fortissimo e che il futuro era tutto in quei due occhi che mi guardano fisso mentre sciolgo sempre di più!\nQuesto è uno dei ricordi più belli dell'inizio della nostra estate e voglio ricordartelo con questa foto",
+                    immagine: "https://i.postimg.cc/Gt40Pyt2/Screenshot-20261126-133453-Gallery.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                3: {
+                    titolo: "3 di infiniti motivi per cui ti amo ❤️",
+                    messaggio: "Oggi 3 dicembre volevo sottolineare quanto sono innamorata di te ogni giorno sempre come fosse la prima volta, queste sono solo 3 DI INFINITI MOTIVI E COSE che mi fanno innamorare di te sempre di più ogni giorno.\n\n1. Il tuo sguardo: non ci sono neanche le parole per descrivere la bellezza e la magnificità dei tuoi occhi, hai uno sguardo che non si limita solo a guardarmi ma a leggermi e toccarmi il cuore, sono disarmanti, e ogni volta che ci entro mi ci perdo come quel 15 agosto 2025!\n\n2. Il tuo sorriso: il tuo sorriso perché è la luce dei miei giorni, quand rir appriess a te rirr pur ij e o munn inter, non è un semplice sorriso ma è un sorriso magnetico, che mi sa prendere anche nei momenti più delicati e soprattutto nei momenti più belli.\nIl tuo sorriso non è una cosa banale ma la fonte della mia felicità e anche del mio sorriso, perché proprio la sera del 1 novembre dopo esserci alzati da quel tavolino mentre camminavamo, ho sfiorato con gli occhi per un attimo il tuo sorriso sincero e splendente che mi ha acceso così tanto l'anima che mi ha fatto piangere di gioia.\n\n3. La tua presenza: può essere una cosa troppo banale ma che in realtà non è per niente scontata, la tua presenza nella mia vita è come l'aria che respiro, cioè vitale per me perché sei diventata la parte più importante ed essenziale di ciò che sono.\n\nQuesti sono solo 3 di altri infiniti motivi, e non ci sarebbe neanche lo spazio su un libro intero per elencarteli tutti, sei unica e speciale amore mio.\nTi amo da impazzire!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                4: {
+                    titolo: "La nostra prima volta insieme a Milano!",
+                    messaggio: "Guarda questa foto, eravamo felicissimi qui, dopo aver visitato tutta la città insieme, girato per i negozi, e nelle strade mano nella mano, rendendoti felice solo con due banali profumi, dopo aver pranzato insieme e essere attaccati come due calamite. Non vedo l'ora di fare mille altri viaggi e foto insieme a te, non importa la tappa, ma la tua compagnia insieme a me amore mio!",
+                    immagine: "https://i.postimg.cc/fTGSNcLf/IMG-20261102-WA0109.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                5: {
+                    titolo: "La nostra canzone 🎶",
+                    messaggio: "Questa è una di quelle canzoni che mi ricorda sempre noi, ogni volta che la ascolto, ovunque tu sia mi riporta a te, parola per parola, frase per frase mi suscita la tua presenza nella mia mente. Non è l'unica nostra canzone, ma è quella che per me ci rappresenta di più perché ricordati sempre che tutto quello che faccio, o facc P TE, P ME E P NUIJ!",
+                    immagine: "",
+                    video: "",
+                    link: "https://open.spotify.com/track/732WNonZ79rEmJPydodL1R",
+                    testoLink: "Ascolta su Spotify 🎵"
+                },
+                6: {
+                    titolo: "La giornata del sì!",
+                    messaggio: "Buongiorno amore mio, oggi 6 dicembre come puoi capire dal titolo, ad ogni cosa che mi chiederai, di fare o qualunque cosa, dovrò dire sempre sì, qualsiasi cosa sia, potrò fare qualsiasi cosa e comprarti qualsiasi cosa ti dirò sempre di SÌ!\nOra cominciamo amore mio, cosa vuoi che io faccia e a cui risponda sì?",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                7: {
+                    titolo: "La tua lista dei 7 desideri 🎅✨",
+                    messaggio: "Oggi dovrai scrivere una lista di 7 desideri e mandarmela, così da poterli avverare tutti o quasi, qualunque cosa tu voglia che io compri, facessi, insomma TUTTO QUELLO CHE DESIDERI FARE CON ME, lo scriverai e io esaudirò tutti i tuoi desideri come un Babbo Natale!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                8: {
+                    titolo: "L'albero di Natale 🎄",
+                    messaggio: "Buongiorno amore della mia vita, oggi 8 dicembre è il giorno dove si fa l'albero di Natale, non sai quanto vorrei che facessimo l'albero insieme, mettendo le luci e soprattutto le palline, ma a proposito di palline, rimani uno spazio vicino la stella dell'albero perché dovrai appendere questa pallina qui! 🎄",
+                    immagine: "https://i.postimg.cc/htGtRJqf/20261130-180035.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                9: {
+                    titolo: "Il Quiz su di Noi 🧠❤️",
+                    messaggio: "Oggi 9 dicembre ti metto alla prova! Ho preparato 9 domande su di noi, sui nostri ricordi e sulla nostra storia: vediamo quanto ci conosci davvero,quando finisci mandami lo screen del tuo punteggio amore ma sono sicuro che farai il massimo sicuramente!",
+                    immagine: "",
+                    video: "",
+                    link: "https://docs.google.com/forms/d/e/1FAIpQLSd5G7LitQSbQky0TZ_IIPdXDBytbolAz9A47XkI0iugz2bw7Q/viewform?usp=header",
+                    testoLink: "Inizia il Quiz su di noi 🧠❤️"
+                },
+                10: {
+                    titolo: "I Nostri Posti & Sogni Insieme 🌍❤️",
+                    messaggio: "Oggi 10 dicembre ho salvato per noi una mappa speciale con i nostri posti del cuore e tutte le mete che visiteremo presto mano nella mano. Perché con te ogni destinazione diventa casa!",
+                    immagine: "",
+                    video: "",
+                    link: "https://maps.app.goo.gl/cKLPh1ZhobK5vkFd9",
+                    testoLink: "Apri la nostra Mappa su Google Maps 🗺️❤️"
+                },
+                11: {
+                    titolo: "Serata skin care✨️🧴",
+                    messaggio: "Buongiorno amore mio! Stasera ci prendiamo cura di noi.\nPrepara la tua maschera viso preferita, metti il pigiama più comodo e iniziamo la nostra skincare\nDeciderai tu quale maschera vorrai mettere.\nAnche io metterò la maschera promesso così passiamo una serata di totale relax!",
+                    immagine: "https://i.postimg.cc/rwxLvmH2/20261130-170416.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                12: {
+                    titolo: "Il giorno in cui è nata la mia anima gemella🤍",
+                    messaggio: "Oggi 12 dicembre per me ha un significato ancora più speciale, perché il 12 è il giorno in cui sei nata tu, il regalo più bello che la vita potesse farmi. Senza quel 12 agosto, il mio mondo non avrebbe mai avuto i tuoi occhi, il tuo sorriso e la tua luce.\nNon è solo un giorno qualunque, è come se fosse anche \"il mio compleanno\" perchè vederti così felice nel tuo giorno è la cosa più emozionante che il mio cuore può percepire,il tuo compleanno non sarà mai un giorno qualsiasi ma sempre un giorno da ricordate con tante sorprese e tanta felicità e cercherò di farlo sempre di più senza mai farti dimenticare che il giorno del tuo compleanno è anche il giorno più importante della mia vita.\nPer celebrare questo numero così importante per noi, ho voluto racchiudere la nostra storia in questo quadro... perché ogni singolo giorno con te sembra il film più bello di sempre! Ti amo da impazzire amore mio",
+                    immagine: "https://i.postimg.cc/sxmtVGr8/1795965119012.jpg",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                13: {
+                    titolo: "Accendi queste candele quando vorrai sentire il mio profumo per tutta la tua stanza 🕯!",
+                    messaggio: "Oggi 13 dicembre ho un piccolo pensiero profumato per te: so che a te piacciono tanto le candele e il loro profumo allora ho pensato di regalartele io, così ogni volta che vuoi sentirti coccolata e ricordarti del mio profumo e della mia presenza la accenderai amore mio\nChe dici se la iniziamo ad accendere ora?",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                14: {
+                    titolo: "La nostra colonna sonora! ♬ ♪",
+                    messaggio: "Oggi 14 dicembre ho raccolto in questa playlist tutte le canzoni che parlano di noi, dei nostri sguardi, e di ogni volta che ti penso, so che ne abbiamo già una ma ne volevo fare una unica per questo momento, ci sono tutte le canzoni che mi ricordano di te e ogni volta la mente mi riporta da te. Ogni volta che senti la mia mancanza, metti le cuffie e premi play: sarò lì con te in ogni singola nota. Ti amo bambolina mia! 🎶",
+                    immagine: "",
+                    video: "",
+                    link: "https://open.spotify.com/playlist/21BGI2BwZo0Sf4JuCs1yRI?si=cW-IpyuvTNimhi3owjFiuA&utm_source=whatsapp&pi=w6lEh2R6QGq6O&sci=spotify%3Acard-config%3A0KRg0OZaRLNEzAr6z3CXf0",
+                    testoLink: "Apri la Playlist su Spotify 🎵"
+                },
+                15: {
+                    titolo: "Il modo perfetto per sentire la nostra musica 🎧 🎶!",
+                    messaggio: "Ieri ti ho regalato la nostra playlist, ma per ascoltarla come si deve mancava ancora una cosa... e oggi 15 dicembre eccola qui! Ogni volta che indosserai queste cuffiette, ogni volta che ti manco o quando vuoi isolarti dal mondo e stare un po' con me, mettile nelle orecchie e ascolta tutto l'amore che provo per te, so che ti servivano e le desideravi da un botto allora ho cercato di avverare il tuo desiderio perchè vederti felice non ha prezzo. Ti amo amore mio! 🤍",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                16: {
+                    titolo: "Un giorno intero solo per noi, zero telefoni 📵🤍",
+                    messaggio: "Oggi 16 dicembre ti regalo la cosa più preziosa che ho: il mio tempo amore mio, la minima parte che posso darti di tutta la mia vita. Quando ci vedremo, spegneremo entrambi i telefoni per mezza giornata e faremo solo ed esclusivamente quello che va a te, senza fretta e senza distrazioni, non vedo l'ora, Ti amo!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                17: {
+                    titolo: "Un punto preciso sulla Terra 📍❤️",
+                    messaggio: "Oggi 17 dicembre ti lascio un piccolo enigma amore: copia queste coordinate su Google Maps e dimmi che posto è e perché ha cambiato la mia vita per sempre... [42°56′37.61″N 13°52′59.99″E]. Ti amo!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                18: {
+                    titolo: "Giornata: 'Hai ragione tu!' 😉",
+                    messaggio: "Amore oggi hai questo jolly che ti dà il diritto di avere ragione al 100% in ogni singola cosa, conserva questo jolly quando ti servirà (ma lo sai che hai sempre ragione tu amore)! Ti amo!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                19: {
+                    titolo: "Una lettera per te 📩",
+                    messaggio: "Amore mio,\noggi 19 dicembre non volevo darti una semplice sorpresa, un indizio o un gioco, ma volevo fermarmi un attimo per scriverti una vera lettera, di quelle che si rileggono quando si ha bisogno di sentire l'altra persona vicina.\nSe mi guardo indietro e ripenso a quel 15 agosto 2025, ancora oggi faccio fatica a credere a quanto un semplice incrocio di sguardi abbia potuto stravolgere e migliorare tutta la mia vita. Da quel momento in poi, tu non sei stata semplicemente la mia ragazza: sei diventata il mio punto fermo, il mio pensiero fisso appena apro gli occhi la mattina e l'ultimo prima di addormentarmi la sera.\nAnche nei momenti più lontani, mi basta pensare al tuo sorriso quello vero, luminoso, capace di accendermi l'anima come quella sera del 1° novembre per ricordarmi che ogni chilometro, ogni attesa e ogni sacrificio per noi vale infinitamente la pena.\nGrazie perché mi ami per quello che sono, perché mi sostieni, perché hai trasformato i miei giorni normali in qualcosa di straordinario e perché con te ogni singolo posto del mondo diventa casa. Prometto di continuare a sceglierti ogni giorno, di farti ridere sempre e di costruire insieme a te tutti quei sogni che abbiamo ancora da vivere.\nTi amo più di ieri, meno di domani, e infinitamente più di quanto le parole possano mai spiegare.\nTuo per sempre,\nAlessandro 🤍",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                20: {
+                    titolo: "Missione Fotografia: Prima & Dopo 📸✨",
+                    messaggio: "Oggi 20 dicembre ti lancio una sfida: scegli la nostra foto preferita di quest'anno e al nostro prossimo abbraccio dovremo rifarla identica, nella stessa identica posa! Quale scegli? Mandamela subito in chat amore!!!",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                21: {
+                    titolo: "Stesso cielo, stessa ora 🌙✨",
+                    messaggio: "Oggi 21 dicembre è il solstizio d'inverno, la notte più lunga dell'anno. Stasera alle 22:00 affacciamoci entrambi alla finestra per 1 minuto: guarderemo lo stesso identico cielo e esprimeremo un desiderio per noi due. Ci stai amore mio?\nSo che se fossi con te mi perderei a guardare la mia luna in mezzo a tutte quelle stelle, perché tu non solo sei la mia luna ma anche la stella della mia vita che brilla costantemente dentro di me! 🤍",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                22: {
+                    titolo: "Buono Coccola: Colazione a letto! 🥐☕",
+                    messaggio: "Mancano solo 2 giorni a Natale! Oggi 22 dicembre principessa mia ti regalo un buono ufficiale: la prossima mattina che ci sveglieremo insieme non dovrai muovere un dito, ti porterò io la colazione a letto con tutto quello che ami di più! 🤍",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                23: {
+                    titolo: "Buon mesiversario a noi amore mio!!! 🤍",
+                    messaggio: "Oggi 23 dicembre non è solo l'antivigilia di Natale, ma è soprattutto il nostro giorno: il 23, il numero che ogni mese segna un altro passo della nostra storia, della nostra crescita e di tutto l'amore che stiamo costruendo insieme dal 23 marzo.\nOgni 23 per me ha un valore immenso, perché è il simbolo di quanto siamo forti anche a distanza, di come ogni mese che passa non faccia altro che unirci ancora di più e ricordarmi quanto sono fortunato ad averti accanto. Sei il mio punto fermo, la mia certezza e la cosa più bella che mi sia mai capitata.\nE per festeggiare questo nostro mesiversario, ho voluto lasciarti anche un piccolo regalino che ti tenga compagnia quando non ci sono io lì accanto a te insieme a cicci e mimmi: un pupazzo di Stitch, così potrai stringerlo forte ogni volta che ti manco prima di dormire!\nBuon mesiversario vita mia, ti amo ogni mese sempre di più! 🤍",
+                    immagine: "https://i.postimg.cc/nzJ2Cf2M/20261204-061518.avif",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                },
+                24: {
+                    titolo: "BUON NATALE AMORE MIO: SI VOLA A PARIGI! 🗼✈️✨",
+                    messaggio: "Eccoci al 24 dicembre, il giorno della sorpresa più grande! È arrivato il momento di dirtelo: prepara le valigie perché io e te andiamo nella città più romantica del mondo... PARIGI! 🇫🇷❤️\nNon vedo l'ora di camminare mano nella mano sotto la Torre Eiffel, di perderci per le sue strade e di vivere questo sogno insieme a te. Sei il regalo più bello della mia vita, ti amo da impazzire amore mio! 🤍✨",
+                    immagine: "",
+                    video: "",
+                    link: "",
+                    testoLink: ""
+                }
+            }
+        };
+
+        // Configurazione layout griglia asimmetrica
+        const GRID_LAYOUT = [
+            { day: 7,  bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 15, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 1,  bg: "bg-[#e3342f]", text: "text-white", span: "col-span-2 row-span-1" },
+            { day: 22, bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 10, bg: "bg-[#e3342f]", text: "text-white", span: "col-span-1 row-span-1" },
+
+            { day: 24, bg: "gold-card",    text: "text-white/95", span: "col-span-2 row-span-2", isGrandDay: true },
+            { day: 4,  bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 19, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 9,  bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 16, bg: "bg-[#e3342f]", text: "text-white", span: "col-span-1 row-span-1" },
+
+            { day: 20, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 13, bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 18, bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 2,  bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+
+            { day: 5,  bg: "bg-[#e3342f]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 11, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 3,  bg: "bg-[#e3342f]", text: "text-white", span: "col-span-2 row-span-1" },
+            { day: 21, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 6,  bg: "bg-[#e3342f]", text: "text-white", span: "col-span-1 row-span-1" },
+
+            { day: 8,  bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 14, bg: "bg-[#e3342f]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 12, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-1 row-span-1" },
+            { day: 17, bg: "bg-[#f8f5f0]", text: "text-[#e3342f]", span: "col-span-1 row-span-1" },
+            { day: 23, bg: "bg-[#241c1c]", text: "text-white", span: "col-span-2 row-span-1" }
+        ];
+
+        // Stato caselle aperte e modifiche in anteprima salvate nel browser
+        let openedDays = JSON.parse(localStorage.getItem('advent_opened_days') || '[]');
+        let customDays = JSON.parse(localStorage.getItem('advent_custom_days') || '{}');
+        let currentEditingDay = null;
+        let toastTimeout = null;
+
+        // Controlla se è attiva la modalità test
+        const urlParams = new URLSearchParams(window.location.search);
+        const isSecretTestMode = urlParams.get('test') === '1' || Boolean(CONFIG.sbloccaTuttePerTest);
+
+        Object.keys(customDays).forEach(d => {
+            CONFIG.giorni[d] = { ...CONFIG.giorni[d], ...customDays[d] };
+        });
+
+        // Genera i fiocchi di neve sullo sfondo
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            const count = 45;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                
+                const size = Math.random() * 3.5 + 1.5;
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.animationDuration = `${Math.random() * 8 + 7}s`;
+                flake.style.animationDelay = `${Math.random() * 10}s`;
+                flake.style.opacity = Math.random() * 0.6 + 0.2;
+
+                container.appendChild(flake);
+            }
+        }
+
+        // Animazione apertura porta al clic
+        function openDoor() {
+            const doorWrapper = document.getElementById('door-wrapper');
+            const doorScreen = document.getElementById('door-screen');
+            const calendarScreen = document.getElementById('calendar-screen');
+
+            if (doorWrapper.classList.contains('door-open')) return;
+
+            doorWrapper.classList.add('door-open');
+
+            setTimeout(() => {
+                doorScreen.style.opacity = '0';
+                doorScreen.style.transform = 'scale(1.08)';
+                
+                calendarScreen.classList.remove('hidden');
+                void calendarScreen.offsetWidth;
+                calendarScreen.style.opacity = '1';
+
+                setTimeout(() => {
+                    doorScreen.classList.add('hidden');
+                }, 800);
+            }, 950);
+        }
+
+        // Torna alla schermata iniziale della porta
+        function backToDoor() {
+            const doorWrapper = document.getElementById('door-wrapper');
+            const doorScreen = document.getElementById('door-screen');
+            const calendarScreen = document.getElementById('calendar-screen');
+
+            doorWrapper.classList.remove('door-open');
+            calendarScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                calendarScreen.classList.add('hidden');
+                doorScreen.classList.remove('hidden');
+                doorScreen.style.transform = 'scale(1)';
+                void doorScreen.offsetWidth;
+                doorScreen.style.opacity = '1';
+            }, 400);
+        }
+
+        // Disegna le 24 caselle nella griglia asimmetrica
+        function renderGrid() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const today = new Date();
+            const currentMonth = today.getMonth(); // 11 = Dicembre
+            const currentDay = today.getDate();
+
+            GRID_LAYOUT.forEach(item => {
+                const isOpened = openedDays.includes(item.day);
+                const isUnlocked = isSecretTestMode || (currentMonth === 11 && currentDay >= item.day);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => handleDayClick(item.day);
+
+                card.className = `${item.span} ${item.bg} ${item.text} rounded-xl sm:rounded-2xl p-3 sm:p-4 relative flex flex-col justify-between items-start text-left transition-all duration-300 shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer group overflow-hidden border border-white/10`;
+
+                if (item.isGrandDay) {
+                    card.innerHTML = `
+                        <span class="relative z-10 text-[9px] sm:text-[11px] font-bold tracking-[0.2em] uppercase bg-black/25 text-white px-2 py-0.5 rounded backdrop-blur-sm">
+                            IL GRANDE GIORNO
+                        </span>
+                        <span class="relative z-10 font-serif-elegant text-5xl sm:text-7xl font-bold leading-none drop-shadow-md">
+                            24
+                        </span>
+                        ${isOpened ? '<span class="absolute top-3 right-3 z-10 text-xs bg-black/40 px-2 py-0.5 rounded-full">✓</span>' : ''}
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <span class="text-2xl sm:text-4xl font-bold tracking-tight leading-none">
+                            ${item.day}
+                        </span>
+                        <div class="w-full flex justify-end items-center mt-auto">
+                            ${isOpened 
+                                ? '<span class="text-xs opacity-80 font-semibold">✓ Aperto</span>' 
+                                : (!isUnlocked ? '<span class="text-xs opacity-40 group-hover:opacity-80 transition">🔒</span>' : '<span class="text-xs opacity-75 animate-pulse">🎁</span>')
+                            }
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Gestisce il clic su una casella in base alla data corrente
+        function handleDayClick(day) {
+            const today = new Date();
+            const currentMonth = today.getMonth(); // 11 = Dicembre
+            const currentDay = today.getDate();
+
+            const isUnlocked = isSecretTestMode || (currentMonth === 11 && currentDay >= day);
+
+            if (!isUnlocked) {
+                showToast(`Questa porta si apre il ${day} dicembre.`);
+                return;
+            }
+
+            if (!openedDays.includes(day)) {
+                openedDays.push(day);
+                localStorage.setItem('advent_opened_days', JSON.stringify(openedDays));
+                renderGrid();
+            }
+
+            openSurpriseModal(day);
+        }
+
+        // Mostra il messaggio di avviso in basso
+        function showToast(text) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = text;
+            
+            toast.classList.remove('hidden', 'toast-active');
+            void toast.offsetWidth;
+            toast.classList.add('toast-active');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-active');
+            }, 2800);
+        }
+
+        // Converte eventuale link YouTube in embed
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : null;
+        }
+
+        // Converte eventuale link Spotify in embed
+        function getSpotifyEmbedUrl(url) {
+            if (!url) return null;
+            const match = url.match(/open\.spotify\.com\/(intl-[a-z]+\/)?(track|playlist|album)\/([a-zA-Z0-9]+)/);
+            return match ? `https://open.spotify.com/embed/${match[2]}/${match[3]}?utm_source=generator&theme=0` : null;
+        }
+
+        // Apre la finestra modale con la sorpresa del giorno
+        function openSurpriseModal(day) {
+            currentEditingDay = day;
+            const data = CONFIG.giorni[day] || {
+                titolo: `Sorpresa del ${day} Dicembre`,
+                messaggio: "Buon Natale amore mio!"
+            };
+
+            document.getElementById('modal-day-label').textContent = `${day} Dicembre`;
+            document.getElementById('modal-title').textContent = data.titolo;
+            document.getElementById('modal-text').innerText = data.messaggio;
+
+            // Mostra i biglietti per Parigi integrati nella casella 24
+            const parisTicketsEl = document.getElementById('modal-paris-tickets');
+            if (day === 24 && (!data.immagine || data.immagine.trim() === "")) {
+                parisTicketsEl.classList.remove('hidden');
+            } else {
+                parisTicketsEl.classList.add('hidden');
+            }
+
+            // Controlli modifica se in modalità test
+            const editTrigger = document.getElementById('modal-edit-trigger');
+            const editForm = document.getElementById('modal-edit-form');
+            editForm.classList.add('hidden');
+            if (isSecretTestMode) {
+                editTrigger.classList.remove('hidden');
+                document.getElementById('edit-title').value = data.titolo || '';
+                document.getElementById('edit-message').value = data.messaggio || '';
+                document.getElementById('edit-image').value = data.immagine || '';
+                document.getElementById('edit-video').value = data.video || '';
+                document.getElementById('edit-link').value = data.link || '';
+            } else {
+                editTrigger.classList.add('hidden');
+            }
+
+            // Immagine opzionale
+            const imgContainer = document.getElementById('modal-image-container');
+            const imgEl = document.getElementById('modal-image');
+            if (data.immagine && data.immagine.trim() !== "") {
+                imgEl.src = data.immagine.trim();
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgEl.src = "";
+                imgContainer.classList.add('hidden');
+            }
+
+            // Video opzionale
+            const videoContainer = document.getElementById('modal-video-container');
+            const youtubeEl = document.getElementById('modal-youtube');
+            const videoPlayerEl = document.getElementById('modal-video-player');
+
+            youtubeEl.src = "";
+            videoPlayerEl.pause();
+            videoPlayerEl.src = "";
+            youtubeEl.classList.add('hidden');
+            videoPlayerEl.classList.add('hidden');
+            videoContainer.classList.add('hidden');
+
+            if (data.video && data.video.trim() !== "") {
+                const ytEmbed = getYouTubeEmbedUrl(data.video.trim());
+                videoContainer.classList.remove('hidden');
+                if (ytEmbed) {
+                    youtubeEl.src = ytEmbed;
+                    youtubeEl.classList.remove('hidden');
+                } else {
+                    videoPlayerEl.src = data.video.trim();
+                    videoPlayerEl.classList.remove('hidden');
+                }
+            }
+
+            // Link o player Spotify opzionale
+            const spotifyContainer = document.getElementById('modal-spotify-container');
+            const spotifyEl = document.getElementById('modal-spotify');
+            const linkContainer = document.getElementById('modal-link-container');
+            const linkEl = document.getElementById('modal-link');
+
+            spotifyEl.src = "";
+            spotifyContainer.classList.add('hidden');
+            linkContainer.classList.add('hidden');
+
+            if (data.link && data.link.trim() !== "") {
+                const spotifyEmbed = getSpotifyEmbedUrl(data.link.trim());
+                if (spotifyEmbed) {
+                    spotifyEl.src = spotifyEmbed;
+                    spotifyContainer.classList.remove('hidden');
+                }
+                linkEl.href = data.link.trim();
+                linkEl.textContent = data.testoLink || "Apri la sorpresa 🎁";
+                linkContainer.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('surprise-modal');
+            const modalCard = document.getElementById('modal-card');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            requestAnimationFrame(() => {
+                modalCard.classList.remove('scale-95');
+                modalCard.classList.add('scale-100');
+            });
+        }
+
+        // Chiude la modale e ferma eventuali contenuti multimediali
+        function closeModal() {
+            const modal = document.getElementById('surprise-modal');
+            const modalCard = document.getElementById('modal-card');
+            
+            document.getElementById('modal-youtube').src = "";
+            document.getElementById('modal-spotify').src = "";
+            const videoPlayer = document.getElementById('modal-video-player');
+            videoPlayer.pause();
+            
+            modalCard.classList.remove('scale-100');
+            modalCard.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 150);
+        }
+
+        document.getElementById('surprise-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'surprise-modal') {
+                closeModal();
+            }
+        });
+
+        function toggleEditForm() {
+            const form = document.getElementById('modal-edit-form');
+            form.classList.toggle('hidden');
+        }
+
+        function saveDayEdit() {
+            if (!currentEditingDay) return;
+            const updated = {
+                titolo: document.getElementById('edit-title').value,
+                messaggio: document.getElementById('edit-message').value,
+                immagine: document.getElementById('edit-image').value.trim(),
+                video: document.getElementById('edit-video').value.trim(),
+                link: document.getElementById('edit-link').value.trim(),
+                testoLink: CONFIG.giorni[currentEditingDay]?.testoLink || "Apri la sorpresa 🎁"
+            };
+            CONFIG.giorni[currentEditingDay] = updated;
+            customDays[currentEditingDay] = updated;
+            localStorage.setItem('advent_custom_days', JSON.stringify(customDays));
+            
+            openSurpriseModal(currentEditingDay);
+            showToast(`Giorno ${currentEditingDay} aggiornato!`);
+        }
+
+        function exportConfigCode() {
+            const codeString = `giorni: ${JSON.stringify(CONFIG.giorni, null, 4)}`;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeString;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("✅ Configurazione copiata!");
+        }
+
+        // Inizializzazione all'apertura della pagina
+        window.onload = function() {
+            document.getElementById('sender-intro').textContent = CONFIG.nomeMittente;
+            document.getElementById('door-recipient-name').textContent = CONFIG.nomeDestinatario;
+            document.getElementById('main-recipient-name').textContent = CONFIG.nomeDestinatario;
+            document.getElementById('main-sender-name').textContent = CONFIG.nomeMittente;
+
+            if (isSecretTestMode) {
+                document.getElementById('test-mode-badge').classList.remove('hidden');
+            }
+
+            createSnowflakes();
+            renderGrid();
+        };
+    </script>
+</body>
+</html>
+```
